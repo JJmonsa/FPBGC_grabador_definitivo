@@ -1,7 +1,5 @@
-// Includes material from TinyUSB (c) 2019 Ha Thach; MIT notice in ../main.c.
-//--------------------------------------------------------------------+
 // PROCESAMIENTO DE COMANDOS
-//--------------------------------------------------------------------+
+
 // Una trama completa y con CRC válido llega aquí. Despachar según el comando.
 static void procesar_trama(uint8_t cmd, uint8_t seq, uint8_t *datos, uint16_t len) {
   // Durante una carga SSPI solo admitir datos, cierre, estado o restauración del arranque.
@@ -83,9 +81,9 @@ static void procesar_trama(uint8_t cmd, uint8_t seq, uint8_t *datos, uint16_t le
   }
 }
 
-//--------------------------------------------------------------------+
+
 // MÁQUINA DE ESTADOS DE RECEPCIÓN
-//--------------------------------------------------------------------+
+
 // Formato USB: A5 | CMD | SEQ | LEN_L LEN_H | datos | CRC_L CRC_H.
 typedef enum {
   ST_SOF = 0,

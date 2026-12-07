@@ -1,7 +1,5 @@
-// Includes material from TinyUSB (c) 2019 Ha Thach; MIT notice in ../main.c.
-//--------------------------------------------------------------------+
 // CRC16-CCITT-FALSE (poly 0x1021, init 0xFFFF)
-//--------------------------------------------------------------------+
+
 // Incorporar un byte al CRC16 CCITT-FALSE, procesando primero el bit más significativo.
 static uint16_t crc16_update(uint16_t crc, uint8_t data) {
   crc ^= (uint16_t)data << 8;
@@ -16,9 +14,9 @@ static uint16_t crc16_update(uint16_t crc, uint8_t data) {
 }
 
 
-//--------------------------------------------------------------------+
+
 // ENVÍO DE TRAMAS DE RESPUESTA
-//--------------------------------------------------------------------+
+
 // Enviar todos los bytes en fragmentos según el espacio disponible en el FIFO CDC.
 // Si no se completa en un segundo, devolver error al llamador.
 static bool cdc_write_all(const uint8_t *buf, uint32_t len) {

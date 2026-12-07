@@ -1,7 +1,5 @@
-// Includes material from TinyUSB (c) 2019 Ha Thach; MIT notice in ../main.c.
-//--------------------------------------------------------------------+
 // Estado de sesión y bus compartido
-//--------------------------------------------------------------------+
+
 // listo indica GPIO preparados para SPI; streaming indica una carga SSPI abierta.
 // design_ready indica que la última carga SRAM terminó con DONE.
 static bool listo = false;
@@ -9,9 +7,9 @@ static bool streaming = false, design_ready = false;
 // Longitud declarada, posición confirmada y CRC32 acumulado/esperado del bitstream.
 static uint32_t stream_size, stream_pos, stream_crc, stream_expected;
 
-//--------------------------------------------------------------------+
+
 // SSPI dedicado (TN652-1.3E) y SPI de usuario; configuración SRAM solamente.
-//--------------------------------------------------------------------+
+
 // GPIO de selección de modo y configuración de la FPGA; CFG_RESET es RECONFIG_N.
 // PA7: MODE0; PA5: RECONFIG_N; PA3: READY; PA4: DONE; PA6: SCLK.
 #define CFG_MODE GPIO_Pin_7

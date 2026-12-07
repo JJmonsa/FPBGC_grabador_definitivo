@@ -1,4 +1,3 @@
-// Includes material from TinyUSB (c) 2019 Ha Thach; MIT notice in ../main.c.
 // Guardia de inclusión: las declaraciones se incorporan una sola vez.
 #ifndef FPGBC_FIRMWARE_H
 #define FPGBC_FIRMWARE_H
@@ -9,9 +8,6 @@
 #include <stddef.h>
 #include <stdbool.h>
 
-//--------------------------------------------------------------------+
-// Núcleo USB v7; ver ../README.md
-//--------------------------------------------------------------------+
 // Marca de inicio de trama USB; no forma parte del CRC16.
 #define SOF           0xA5
 
@@ -51,9 +47,7 @@
 #include "cartucho/cart_accel.h"
 #endif
 
-//--------------------------------------------------------------------+
 // Declaración adelantada de recepción CDC
-//--------------------------------------------------------------------+
 
 static void cdc_task(void);
 

@@ -1,50 +1,23 @@
-/*
- * The MIT License (MIT)
- *
- * Copyright (c) 2019 Ha Thach (tinyusb.org)
- *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
- * THE SOFTWARE.
- *
- */
-
 #include "bsp/board_api.h"
 #include "tusb.h"
 
-// Unique PID per example: guarantees re-enumeration on re-flash and a fresh host driver match.
-// Identificación USB del firmware CDC: PID 4007 y VID CAFE, valores de desarrollo.
-// No corresponde al identificador del bootloader utilizado por chprog.
+// Identificación USB del firmware CDC: PID 4007 y VID CAFE (valores de desarrollo).
+// Garantiza una nueva enumeración al flashear; no corresponde al bootloader de chprog.
 #define USB_PID           0x4007
 
 #define USB_VID   0xCafe
 #define USB_BCD   0x0200
 
-//--------------------------------------------------------------------+
-// Device Descriptors
-//--------------------------------------------------------------------+
+// Descriptores de dispositivo
+
 // Descriptor de dispositivo: versión USB, clase, identificación y referencias a cadenas.
 static tusb_desc_device_t const desc_device = {
     .bLength            = sizeof(tusb_desc_device_t),
     .bDescriptorType    = TUSB_DESC_DEVICE,
     .bcdUSB             = USB_BCD,
 
-    // Use Interface Association Descriptor (IAD) for CDC
-    // As required by USB Specs IAD's subclass must be common class (2) and protocol must be IAD (1)
+    // Usar Interface Association Descriptor (IAD) para CDC.
+    // Según la especificación USB, la subclase debe ser clase común (2) y el protocolo IAD (1).
     .bDeviceClass       = TUSB_CLASS_MISC,
     .bDeviceSubClass    = MISC_SUBCLASS_COMMON,
     .bDeviceProtocol    = MISC_PROTOCOL_IAD,
@@ -61,16 +34,13 @@ static tusb_desc_device_t const desc_device = {
     .bNumConfigurations = 0x01
 };
 
-// Invoked when received GET DEVICE DESCRIPTOR
-// Application return pointer to descriptor
+// Se invoca al recibir la solicitud GET DEVICE DESCRIPTOR.
 // TinyUSB entrega este descriptor al host durante la enumeración.
 uint8_t const *tud_descriptor_device_cb(void) {
   return (uint8_t const *) &desc_device;
 }
 
-//--------------------------------------------------------------------+
-// Configuration Descriptor
-//--------------------------------------------------------------------+
+// Descriptor de configuración
 
 // CDC usa dos interfaces: control/comunicación y datos.
 enum {
@@ -83,26 +53,23 @@ enum {
 // Elegir números de endpoint según las restricciones del controlador USB del MCU.
 // Las ramas de otras plataformas se conservan del ejemplo TinyUSB.
 #if CFG_TUSB_MCU == OPT_MCU_LPC175X_6X || CFG_TUSB_MCU == OPT_MCU_LPC177X_8X || CFG_TUSB_MCU == OPT_MCU_LPC40XX
-  // LPC 17xx and 40xx endpoint type (bulk/interrupt/iso) are fixed by its number
-  // 0 control, 1 In, 2 Bulk, 3 Iso, 4 In, 5 Bulk etc ...
+  // En LPC 17xx y 40xx el tipo de endpoint (bulk/interrupt/iso) está fijado por su número
   #define EPNUM_CDC_NOTIF   0x81
   #define EPNUM_CDC_OUT     0x02
   #define EPNUM_CDC_IN      0x82
 
 
 #elif CFG_TUSB_MCU == OPT_MCU_CXD56
-  // CXD56 USB driver has fixed endpoint type (bulk/interrupt/iso) and direction (IN/OUT) by its number
-  // 0 control (IN/OUT), 1 Bulk (IN), 2 Bulk (OUT), 3 In (IN), 4 Bulk (IN), 5 Bulk (OUT), 6 In (IN)
+  // En CXD56 el tipo de endpoint y su dirección (IN/OUT) están fijados por su número
   #define EPNUM_CDC_NOTIF   0x83
   #define EPNUM_CDC_OUT     0x02
   #define EPNUM_CDC_IN      0x81
 
 
 #elif CFG_TUD_ENDPOINT_ONE_DIRECTION_ONLY
-  // MCUs that don't support a same endpoint number with different direction IN and OUT defined in tusb_mcu.h
-  //    e.g EP1 OUT & EP1 IN cannot exist together
+  // MCUs que no soportan el mismo número de endpoint con distinta dirección IN y OUT
   #if TU_CHECK_MCU(OPT_MCU_MAX32650, OPT_MCU_MAX32666, OPT_MCU_MAX32690, OPT_MCU_MAX78002)
-    // Put bulk on EP>=8 so the 2048/4096-byte FIFOs can back double packet buffering
+    // Ubicar bulk en EP>=8 para aprovechar FIFOs de 2048/4096 bytes
     #define EPNUM_CDC_NOTIF   0x81
     #define EPNUM_CDC_OUT     0x08
     #define EPNUM_CDC_IN      0x89
@@ -125,35 +92,33 @@ enum {
 // Longitud del descriptor de configuración: cabecera y una función CDC.
 #define CONFIG_TOTAL_LEN    (TUD_CONFIG_DESC_LEN + TUD_CDC_DESC_LEN)
 
-// full speed configuration
 // Configuración Full Speed: notificaciones de 16 bytes y datos bulk de 64 bytes.
 static uint8_t const desc_fs_configuration[] = {
-    // Config number, interface count, string index, total length, attribute, power in mA
+    // Número de config, total interfaces, índice de cadena, longitud total, atributos, consumo en mA
     TUD_CONFIG_DESCRIPTOR(1, ITF_NUM_TOTAL, 0, CONFIG_TOTAL_LEN, 0x00, 100),
 
-    // Interface number, string index, EP notification address and size, EP data address (out, in) and size.
+    // Número de interfaz, índice de cadena, dirección/tamaño EP notificación, dirección/tamaño EP datos (out, in)
     TUD_CDC_DESCRIPTOR(ITF_NUM_CDC, 4, EPNUM_CDC_NOTIF, 16, EPNUM_CDC_OUT, EPNUM_CDC_IN, 64),
 
 };
 
 // Los descriptores High Speed solo se incluyen cuando la compilación lo habilita.
 #if TUD_OPT_HIGH_SPEED
-// Per USB specs: high speed capable device must report device_qualifier and other_speed_configuration
 
-// high speed configuration
+// Configuración High Speed
 static uint8_t const desc_hs_configuration[] = {
-    // Config number, interface count, string index, total length, attribute, power in mA
+    // Número de config, total interfaces, índice de cadena, longitud total, atributos, consumo en mA
     TUD_CONFIG_DESCRIPTOR(1, ITF_NUM_TOTAL, 0, CONFIG_TOTAL_LEN, 0x00, 100),
 
-    // Interface number, string index, EP notification address and size, EP data address (out, in) and size.
+    // Número de interfaz, índice de cadena, dirección/tamaño EP notificación, dirección/tamaño EP datos (out, in)
     TUD_CDC_DESCRIPTOR(ITF_NUM_CDC, 4, EPNUM_CDC_NOTIF, 16, EPNUM_CDC_OUT, EPNUM_CDC_IN, 512),
 
 };
 
-// other speed configuration
+// Configuración para otra velocidad
 static uint8_t desc_other_speed_config[CONFIG_TOTAL_LEN];
 
-// device qualifier is mostly similar to device descriptor since we don't change configuration based on speed
+// El descriptor device_qualifier es similar al de dispositivo ya que no cambia la configuración por velocidad
 static tusb_desc_device_qualifier_t const desc_device_qualifier = {
     .bLength            = sizeof(tusb_desc_device_qualifier_t),
     .bDescriptorType    = TUSB_DESC_DEVICE_QUALIFIER,
@@ -168,22 +133,16 @@ static tusb_desc_device_qualifier_t const desc_device_qualifier = {
     .bReserved          = 0x00
 };
 
-// Invoked when received GET DEVICE QUALIFIER DESCRIPTOR request
-// Application return pointer to descriptor, whose contents must exist long enough for transfer to complete.
-// device_qualifier descriptor describes information about a high-speed capable device that would
-// change if the device were operating at the other speed. If not highspeed capable stall this request.
+// Se invoca al recibir la solicitud GET DEVICE QUALIFIER DESCRIPTOR.
 uint8_t const *tud_descriptor_device_qualifier_cb(void) {
   return (uint8_t const *) &desc_device_qualifier;
 }
 
-// Invoked when received GET OTHER SEED CONFIGURATION DESCRIPTOR request
-// Application return pointer to descriptor, whose contents must exist long enough for transfer to complete
-// Configuration descriptor in the other speed e.g if high speed then this is for full speed and vice versa
+// Se invoca al recibir la solicitud GET OTHER SPEED CONFIGURATION DESCRIPTOR.
 uint8_t const *tud_descriptor_other_speed_configuration_cb(uint8_t index) {
-  (void) index; // for multiple configurations
+  (void) index; // Para múltiples configuraciones
 
-  // if link speed is high return fullspeed config, and vice versa
-  // Note: the descriptor type is OTHER_SPEED_CONFIG instead of CONFIG
+  // Si el enlace es High Speed devuelve la config Full Speed y viceversa
   memcpy(desc_other_speed_config,
          (tud_speed_get() == TUSB_SPEED_HIGH) ? desc_fs_configuration : desc_hs_configuration,
          CONFIG_TOTAL_LEN);
@@ -195,26 +154,21 @@ uint8_t const *tud_descriptor_other_speed_configuration_cb(uint8_t index) {
 
 #endif // highspeed
 
-// Invoked when received GET CONFIGURATION DESCRIPTOR
-// Application return pointer to descriptor
-// Descriptor contents must exist long enough for transfer to complete
-// Entregar al host el descriptor correspondiente a la velocidad activa.
+// Se invoca al recibir la solicitud GET CONFIGURATION DESCRIPTOR.
+// Entrega al host el descriptor correspondiente a la velocidad activa.
 uint8_t const *tud_descriptor_configuration_cb(uint8_t index) {
-  (void) index; // for multiple configurations
+  (void) index; // Para múltiples configuraciones
 
 #if TUD_OPT_HIGH_SPEED
-  // Although we are highspeed, host may be fullspeed.
   return (tud_speed_get() == TUSB_SPEED_HIGH) ? desc_hs_configuration : desc_fs_configuration;
 #else
   return desc_fs_configuration;
 #endif
 }
 
-//--------------------------------------------------------------------+
-// String Descriptors
-//--------------------------------------------------------------------+
+// Descriptores de cadenas (String Descriptors)
 
-// String Descriptor Index
+// Índices de los descriptores de cadena
 enum {
   STRID_LANGID = 0,
   STRID_MANUFACTURER,
@@ -222,21 +176,19 @@ enum {
   STRID_SERIAL,
 };
 
-// array of pointer to string descriptors
-// Cadenas visibles para el host; se conservan las originales de TinyUSB.
+// Arreglo de punteros a los descriptores de cadena visibles para el host
 static char const *string_desc_arr[] = {
-    (const char[]) { 0x09, 0x04 }, // 0: is supported language is English (0x0409)
-    "TinyUSB",                     // 1: Manufacturer
-    "TinyUSB Device",              // 2: Product
-    NULL,                          // 3: Serials will use unique ID if possible
-    "TinyUSB CDC",                 // 4: CDC Interface
+    (const char[]) { 0x09, 0x04 }, // 0: Idioma soportado inglés (0x0409)
+    "TinyUSB",                     // 1: Fabricante
+    "TinyUSB Device",              // 2: Producto
+    NULL,                          // 3: Número de serie (usa ID único de placa si está disponible)
+    "TinyUSB CDC",                 // 4: Interfaz CDC
 };
 
 // Búfer persistente para convertir las cadenas ASCII a unidades UTF-16.
 static uint16_t _desc_str[32 + 1];
 
-// Invoked when received GET STRING DESCRIPTOR request
-// Application return pointer to descriptor, whose contents must exist long enough for transfer to complete
+// Se invoca al recibir la solicitud GET STRING DESCRIPTOR.
 uint16_t const *tud_descriptor_string_cb(uint8_t index, uint16_t langid) {
   (void) langid;
   size_t chr_count;
@@ -253,27 +205,23 @@ uint16_t const *tud_descriptor_string_cb(uint8_t index, uint16_t langid) {
       break;
 
     default:
-      // Note: the 0xEE index string is a Microsoft OS 1.0 Descriptors.
-      // https://docs.microsoft.com/en-us/windows-hardware/drivers/usbcon/microsoft-defined-usb-descriptors
-
       if ( !(index < sizeof(string_desc_arr) / sizeof(string_desc_arr[0])) ) { return NULL; }
 
       const char *str = string_desc_arr[index];
 
-      // Cap at max char
+      // Limitar al máximo de caracteres permitidos
       chr_count = strlen(str);
-      size_t const max_count = sizeof(_desc_str) / sizeof(_desc_str[0]) - 1; // -1 for string type
+      size_t const max_count = sizeof(_desc_str) / sizeof(_desc_str[0]) - 1;
       if ( chr_count > max_count ) { chr_count = max_count; }
 
-      // Convert ASCII string into UTF-16
+      // Convertir cadena ASCII a UTF-16
       for ( size_t i = 0; i < chr_count; i++ ) {
         _desc_str[1 + i] = str[i];
       }
       break;
   }
 
-  // first byte is length (including header), second byte is string type
-  // Codificar longitud y tipo del descriptor de cadena en su primera palabra.
+  // Codificar longitud (incluyendo cabecera) y tipo del descriptor de cadena en la primera palabra.
   _desc_str[0] = (uint16_t) ((TUSB_DESC_STRING << 8) | (2 * chr_count + 2));
   return _desc_str;
 }
