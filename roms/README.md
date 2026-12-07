@@ -51,4 +51,4 @@ Al guardar Intel HEX se emiten registros de hasta 32 bytes, base lineal al cambi
 
 `borrar` (también `limpiar`) elimina toda la NOR ROM y verifica los 8 MiB de FF. No modifica la FRAM de partidas. No se guarda un respaldo automáticamente. Grabar datos arbitrarios no garantiza que sean ejecutables en la consola.
 
-Los archivos del usuario se ignoran en Git. Solo `ejemplo.bin` se incluye en la distribución; los volcados y resultados de uso no forman parte del repositorio de fuentes. Para detalles de instalación, protocolos y recuperación de errores, consulta el [README principal](../README.md).
+Los archivos del usuario se ignoran en Git. Solo `ejemplo.bin` se incluye en la distribución. Para detalles de instalación, protocolos y recuperación de errores, consulta el [README principal](../README.md).

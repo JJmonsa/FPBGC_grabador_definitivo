@@ -24,8 +24,6 @@ Grabador de cartuchos basado en el microcontrolador CH32V203 y una FPGA Gowin. P
 | Identificación | 01 7E 10 00, command set CFI 2, búfer NOR de 32 bytes |
 | Geometría | 8 sectores de 8 KiB + 127 sectores de 64 KiB |
 
-El grabador opera únicamente sobre la NOR ROM del cartucho. No programa la Flash externa de configuración de la FPGA ni la FRAM de partidas. No es un programador universal de todos los tipos de cartucho o mapper. Una ROM que pueda grabarse como archivo no necesariamente será ejecutable en ese hardware.
-
 ### Software
 
 Se requiere Linux, Python 3, pyserial, GNU Make y OSS CAD Suite con `yosys`, `nextpnr-himbaechel` y `gowin_pack`. Para compilar y cargar el MCU también se requiere TinyUSB, toolchain RISC-V y `chprog` (ver [micro/README.md](micro/README.md)).
@@ -243,7 +241,7 @@ El flujo no usa doble búfer, respaldo obligatorio, reintentos automáticos ni b
 
 La comparación final es exacta, no solo un hash. Se imprimen hasta 16 diferencias, su número total y los bancos afectados. Si la verificación falla tras finalizar todas las operaciones NOR, se puede repetir el mismo comando; se borrará la región de nuevo.
 
-Si se interrumpe la comunicación durante el borrado o la escritura, el archivo local `.operacion_nor_pendiente` conserva la advertencia de que el estado físico puede ser incierto. No lo borres manualmente ni utilices el cargador genérico para reconfigurar una FPGA cuyo bus pueda estar ocupado. El timeout del borrado es de 120 s por sector; si la memoria no termina, inspecciona el hardware. Solo cuando sea seguro apagar y encender y se haya recuperado el dispositivo, ejecuta:
+Si se interrumpe la comunicación durante el borrado o la escritura, el archivo local `.operacion_nor_pendiente` conserva la advertencia de que el estado físico puede ser incierto. No lo borres manualmente ni utilices el cargador para reconfigurar una FPGA cuyo bus pueda estar ocupado. El timeout del borrado es de 120 s por sector; si la memoria no termina, inspecciona el hardware. Solo cuando sea seguro apagar y encender y se haya recuperado el dispositivo, ejecuta:
 
 ```bash
 ./cartucho --recuperado grabar ejemplo.bin
@@ -253,7 +251,7 @@ Si se interrumpe la comunicación durante el borrado o la escritura, el archivo 
 
 ## 7. Resultados y alcance
 
-Mediciones físicas del diseño funcional que sirve de base a este código comentado (no son resultados de una nueva síntesis):
+Mediciones físicas del diseño funcional que sirve de base a este código comentado :
 
 | Operación medida | Resultado |
 |---|---|
@@ -265,8 +263,6 @@ Mediciones físicas del diseño funcional que sirve de base a este código comen
 | Guardar 8 MiB | 35,653 s de lectura; 39,918 s total |
 | Borrar 8 MiB | 52,150 s de borrado; 36,763 s de verificación; 93,167 s total |
 | Última síntesis física validada | 1258 LUT4, 925 DFF, 218 ALU, 2 BSRAM, PASS a 40 MHz |
-
-Los tres comandos principales funcionaron en el hardware de referencia; la verificación integral de 8 MiB con direcciones marcadas incluyó el banco 511. El borrado completo produjo el SHA256 de 8 MiB de FF. La revisión documental posterior conserva el código operativo, pero no se ha vuelto a compilar ni medido físicamente en esta entrega. Los resultados no certifican compatibilidad con cualquier cartucho ni el arranque de todos los juegos.
 
 ## 8. Estructura y referencias
 
@@ -294,6 +290,5 @@ FPGBC_grabador/
     └── ejemplo.bin
 ```
 
-`build/`, `__pycache__/`, volcados del usuario y el estado de recuperación son archivos locales generados; no forman parte de la distribución de fuentes. No se incluye ningún firmware comercial ni se necesita importar uno para compilar el proyecto. El hardware y el diseño que pudiera residir previamente en la Flash de arranque no son parte del código distribuido.
 
-Referencias técnicas conservadas por atribución: Gowin TN652 (SSPI), documentación S29GL-N (secuencias NOR, tabla 10.3), TinyUSB (avisos MIT en los archivos correspondientes) y `HDR/Burnmaster-Firmware/CartReaderApp/GB.c` (referencia de comportamiento para identificación y bloqueo del mapper). Se conservan las atribuciones de terceros; no se ha auditado exhaustivamente la licencia de todas las dependencias. Antes de distribuir públicamente, verificar las licencias aplicables. No se ha publicado el repositorio en ningún servicio externo.
+Referencias técnicas: Gowin TN652 (SSPI), documentación S29GL-N (secuencias NOR, tabla 10.3), TinyUSB y `HDR/Burnmaster-Firmware/CartReaderApp/GB.c` (referencia de comportamiento para identificación y bloqueo del mapper). 

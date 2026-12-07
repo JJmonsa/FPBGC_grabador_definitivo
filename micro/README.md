@@ -1,6 +1,6 @@
-# CH32V203 — Cargador USB de FPGA
+# CH32V203 — Configuración SRAM-FPGA por USB
 
-Firmware para configurar temporalmente la SRAM de una FPGA Gowin GW2AR-LV18EQ144PC8/I7 mediante SSPI, desde un computador conectado por USB. También proporciona SPI transparente para comunicarse con el diseño cargado. Esta carpeta se puede utilizar independientemente de la aplicación de cartuchos: no requiere su código Python, sus módulos RTL ni un bitstream externo al proyecto que se quiera cargar.
+Firmware para configurar temporalmente la SRAM de una FPGA Gowin GW2AR-LV18EQ144PC8/I7 mediante SSPI, desde un computador conectado por USB. También proporciona SPI para comunicarse con el diseño cargado. Esta carpeta se puede utilizar independientemente de la aplicación de cartuchos: no requiere su código Python, sus módulos RTL ni un bitstream externo al proyecto que se quiera cargar.
 
 La configuración SSPI se realiza en SRAM (volátil). El firmware del CH32V203 sí se instala en la Flash interna del microcontrolador. Ninguna operación del cargador escribe la Flash externa de configuración FPGA.
 
@@ -65,7 +65,7 @@ Genera un archivo `.fs` para el dispositivo indicado mediante tu flujo de sínte
 ./fpga --puerto /dev/ttyACM1 cargar /ruta/mi_diseno.fs
 ```
 
-Desde la raíz de este proyecto, el mismo ejecutable es `./micro/fpga`. El cargador no exige que el bitstream implemente el protocolo de cartuchos. Para SPI transparente después de la configuración, el diseño debe asignar los cuatro pines SPI de la tabla siguiente y empaquetarse con `gowin_pack --sspi_as_gpio`. Utiliza modo 0 y MSB primero, con temporizaciones compatibles con el maestro por software.
+Desde la raíz de este proyecto, el mismo ejecutable es `./micro/fpga`. El cargador no exige que el bitstream implemente el protocolo de cartuchos. Para SPI después de la configuración, el diseño debe asignar los cuatro pines SPI de la tabla siguiente y empaquetarse con `gowin_pack --sspi_as_gpio`. Utiliza modo 0 y MSB primero, con temporizaciones compatibles con el maestro por software.
 
 Cuando la FPGA esté libre de operaciones no interrumpibles, `./fpga restaurar` selecciona MSPI y solicita arranque desde la Flash externa. No programa ni requiere una imagen específica en esa memoria. DONE confirma que se completó la configuración, no que la lógica cargada sea funcional. Si falla una carga SRAM, recuperar una condición segura y repetir desde el principio; no reanudar desde un offset incierto.
 
@@ -125,7 +125,7 @@ micro/
         └── cart_commands.inc # Validación y respuestas de comandos 18/19
 ```
 
-Los `.inc` son fuentes incluidas textualmente en `main.c`, en un orden que respeta sus dependencias. Constituyen una unidad de traducción de la aplicación; las fuentes de TinyUSB y soporte de placa se compilan según su propio sistema. No es necesario convertir los `.inc` en módulos `.c` separados.
+Los `.inc` son fuentes incluidas textualmente en `main.c`, en un orden que respeta sus dependencias. Constituyen una unidad de traducción de la aplicación. No es necesario convertir los `.inc` en módulos `.c` separados.
 
 ### Arranque y recepción USB
 
@@ -246,4 +246,4 @@ No hay doble búfer ni relectura de contenido por página. La comprobación fina
 
 ## 8. Referencias y limitaciones
 
-Se conservan los avisos MIT de TinyUSB en el código derivado y la referencia Gowin TN652. La selección de pines y la secuencia eléctrica están asociadas al hardware de referencia. El perfil genérico y el adaptador comparten el código USB/SSPI; no se ha recompilado el MCU con el toolchain de destino en esta revisión de comentarios y documentación. No se distribuye ni se depende de un firmware comercial para cargar los diseños de usuario. Antes de publicar, revisar las licencias de las dependencias utilizadas.
+Se conservan la referencia Gowin TN652. La selección de pines y la secuencia eléctrica están asociadas al hardware de referencia. El perfil genérico y el adaptador comparten el código USB/SSPI; no se ha recompilado el MCU con el toolchain de destino en esta revisión de comentarios y documentación.
