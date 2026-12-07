@@ -1,0 +1,126 @@
+// Restricciones físicas del grabador FPGBC para la FPGA GW2AR-LV18EQ144PC8/I7.
+
+// Reloj principal: 40 MHz
+
+IO_LOC "clk" 11;
+IO_PORT "clk" IO_TYPE=LVCMOS33;
+
+
+// Comunicación SPI con el microcontrolador CH32V203.
+// MCU maestro, FPGA esclavo, SPI modo 0.
+// Los pines SSPI de configuración se reutilizan como GPIO después de cargar el bitstream mediante --sspi_as_gpio.
+
+// SCLK: MCU PA6, pin 16.
+IO_LOC "spi_sclk" 15;
+IO_PORT "spi_sclk" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
+
+// MOSI: MCU PB3, pin 39.
+IO_LOC "spi_mosi" 90;
+IO_PORT "spi_mosi" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
+
+// MISO: MCU PB4, pin 40.
+IO_LOC "spi_miso" 88;
+IO_PORT "spi_miso" IO_TYPE=LVCMOS33;
+
+// CS_N: MCU PB5, pin 41. Activa en bajo.
+IO_LOC "spi_cs_n" 87;
+IO_PORT "spi_cs_n" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+
+// Señales de control del cartucho.
+
+IO_LOC "cart_clk" 60;
+IO_PORT "cart_clk" IO_TYPE=LVCMOS33;
+
+IO_LOC "cart_wr_n" 61;
+IO_PORT "cart_wr_n" IO_TYPE=LVCMOS33;
+
+IO_LOC "cart_rd_n" 62;
+IO_PORT "cart_rd_n" IO_TYPE=LVCMOS33;
+
+IO_LOC "cart_cs_n" 63;
+IO_PORT "cart_cs_n" IO_TYPE=LVCMOS33;
+
+IO_LOC "cart_ctrl_oe" 48;
+IO_PORT "cart_ctrl_oe" IO_TYPE=LVCMOS33;
+
+IO_LOC "cart_data_dir" 59;
+IO_PORT "cart_data_dir" IO_TYPE=LVCMOS33;
+
+
+// Bus de direcciones de 16 bits, A0-A15 corresponden a los contactos 6-21 del cartucho.
+
+IO_LOC "cart_addr[0]" 64;
+IO_PORT "cart_addr[0]" IO_TYPE=LVCMOS33;
+
+IO_LOC "cart_addr[1]" 65;
+IO_PORT "cart_addr[1]" IO_TYPE=LVCMOS33;
+
+IO_LOC "cart_addr[2]" 66;
+IO_PORT "cart_addr[2]" IO_TYPE=LVCMOS33;
+
+IO_LOC "cart_addr[3]" 67;
+IO_PORT "cart_addr[3]" IO_TYPE=LVCMOS33;
+
+IO_LOC "cart_addr[4]" 68;
+IO_PORT "cart_addr[4]" IO_TYPE=LVCMOS33;
+
+IO_LOC "cart_addr[5]" 69;
+IO_PORT "cart_addr[5]" IO_TYPE=LVCMOS33;
+
+IO_LOC "cart_addr[6]" 70;
+IO_PORT "cart_addr[6]" IO_TYPE=LVCMOS33;
+
+IO_LOC "cart_addr[7]" 71;
+IO_PORT "cart_addr[7]" IO_TYPE=LVCMOS33;
+
+IO_LOC "cart_addr[8]" 72;
+IO_PORT "cart_addr[8]" IO_TYPE=LVCMOS33;
+
+IO_LOC "cart_addr[9]" 76;
+IO_PORT "cart_addr[9]" IO_TYPE=LVCMOS33;
+
+IO_LOC "cart_addr[10]" 78;
+IO_PORT "cart_addr[10]" IO_TYPE=LVCMOS33;
+
+IO_LOC "cart_addr[11]" 79;
+IO_PORT "cart_addr[11]" IO_TYPE=LVCMOS33;
+
+IO_LOC "cart_addr[12]" 80;
+IO_PORT "cart_addr[12]" IO_TYPE=LVCMOS33;
+
+IO_LOC "cart_addr[13]" 82;
+IO_PORT "cart_addr[13]" IO_TYPE=LVCMOS33;
+
+IO_LOC "cart_addr[14]" 83;
+IO_PORT "cart_addr[14]" IO_TYPE=LVCMOS33;
+
+IO_LOC "cart_addr[15]" 84;
+IO_PORT "cart_addr[15]" IO_TYPE=LVCMOS33;
+
+
+// Bus de datos bidireccional de 8 bits, D0-D7 corresponden a los contactos 22-29 del cartucho.
+
+IO_LOC "cart_data[0]" 45;
+IO_PORT "cart_data[0]" IO_TYPE=LVCMOS33;
+
+IO_LOC "cart_data[1]" 44;
+IO_PORT "cart_data[1]" IO_TYPE=LVCMOS33;
+
+IO_LOC "cart_data[2]" 43;
+IO_PORT "cart_data[2]" IO_TYPE=LVCMOS33;
+
+IO_LOC "cart_data[3]" 42;
+IO_PORT "cart_data[3]" IO_TYPE=LVCMOS33;
+
+IO_LOC "cart_data[4]" 41;
+IO_PORT "cart_data[4]" IO_TYPE=LVCMOS33;
+
+IO_LOC "cart_data[5]" 40;
+IO_PORT "cart_data[5]" IO_TYPE=LVCMOS33;
+
+IO_LOC "cart_data[6]" 39;
+IO_PORT "cart_data[6]" IO_TYPE=LVCMOS33;
+
+IO_LOC "cart_data[7]" 38;
+IO_PORT "cart_data[7]" IO_TYPE=LVCMOS33;

@@ -1,0 +1,2 @@
+# Dependencia del cargador: acceso al puerto USB CDC desde Python.
+pyserial>=3.5,<4

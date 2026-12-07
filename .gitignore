@@ -1,0 +1,30 @@
+# Archivos generados por Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Resultados de compilación y simulación
+fpga/build/
+micro/build/
+*.log
+*.fs
+*.elf
+*.vcd
+
+# ROM, imágenes binarias y partidas del usuario
+*.gb
+*.gbc
+*.bin
+*.hex
+*.sav
+*.srm
+
+# Archivos comprimidos
+*.zip
+
+# Estado de recuperación de operaciones NOR
+.operacion_nor_pendiente
+
+# Archivo de ejemplo distribuido con el grabador
+!roms/ejemplo.bin
